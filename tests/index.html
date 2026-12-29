@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Spicele – Tests</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+  .ok::before { content: "✓ "; color: #23754A; } .fehler::before { content: "✗ "; }
+  .fehler { color: #b3201c; font-weight: 600; } pre { background: #eef2f6; padding: 1rem; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>Spicele – Tests</h1>
+<p id="ergebnis">läuft …</p>
+<ol id="liste"></ol>
+<h2>Simulierte Spielverläufe</h2>
+<pre id="simulation"></pre>
+<script src="../js/data/aromas.js"></script>
+<script src="../js/data/spices.js"></script>
+<script src="../js/data/regions.js"></script>
+<script src="../js/data/dishes.js"></script>
+<script src="../js/data/blends.js"></script>
+<script src="../js/engine.js"></script>
+<script src="tests.js"></script>
+</body>
+</html>
