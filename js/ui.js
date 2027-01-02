@@ -75,10 +75,10 @@
     if (papier === ort) return;
     papier = ort;
     const o = S.PAPIER[ort], w = document.documentElement.style;
-    w.setProperty('--p', o.p); w.setProperty('--q', o.q); w.setProperty('--a', o.a);
-    w.setProperty('--band', S.papierBild(ort, true)); w.setProperty('--etikett', S.etikett(o.p));
+    w.setProperty('--p', o.p); w.setProperty('--q', o.q); w.setProperty('--grund', S.grund(ort));
+    w.setProperty('--band', S.papierBild(ort)); w.setProperty('--etikett', S.etikett(o.p));
     $('papier-land').outerHTML = S.landMuster(ort);
-    document.querySelector('meta[name=theme-color]').content = o.q;
+    document.querySelector('meta[name=theme-color]').content = S.grund(ort);
   }
 
   function rahmen() {
@@ -464,7 +464,7 @@
 
   function fenster(html, ort) {
     const d = $('fenster'), o = ort && S.PAPIER[ort];
-    if (o) { d.style.setProperty('--p', o.p); d.style.setProperty('--q', o.q); d.style.setProperty('--band', S.papierBild(ort, true)); } else d.removeAttribute('style');
+    if (o) { d.style.setProperty('--p', o.p); d.style.setProperty('--q', o.q); d.style.setProperty('--band', S.papierBild(ort)); } else d.removeAttribute('style');
     d.innerHTML = '<div class="fenster-band"></div>' + ZU + '<div class="fenster-inhalt">' + html + '</div>';
     if (!d.open) d.showModal();
     d.scrollTop = 0;

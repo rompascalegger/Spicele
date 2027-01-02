@@ -188,7 +188,7 @@
   S.profilbild = function (oben, o) {
     o = o || {};
     const B = o.breite || 640, unten = o.unten, beschriftet = o.namen !== false;
-    const H = o.hoehe || (unten ? 270 : 190), kopf = beschriftet ? 50 : 6, fuss = unten ? kopf : (beschriftet ? 20 : 2);
+    const H = o.hoehe || (unten ? 270 : 190), kopf = beschriftet ? 58 : 6, fuss = unten ? kopf : (beschriftet ? 20 : 2);
     const y0 = unten ? H / 2 : H - fuss, hoch = y0 - kopf;
     const b = Math.max(7, B * 0.0165);
     let s = '<svg class="profil" viewBox="0 0 ' + B + ' ' + H + '" role="img" aria-label="' + (o.titel || 'Aromaprofil') + '">';
@@ -205,12 +205,12 @@
         if (geteilt && richtung > 0) t += '<circle cx="' + x + '" cy="' + y0 + '" r="5.5" fill="#fff" stroke="' + S.TINTE + '" stroke-width="3"/>';
         const wichtig = unten ? (geteilt || profil[k] / max > 0.75) : profil[k] / max > (ids.length > 9 ? 0.45 : 0.3);
         if (beschriftet && wichtig) {
-          const name = a.name.replace(/ \(.*| und .*/, ''), breite = name.length * 6.9 + 10;
+          const name = a.name.replace(/ \(.*| und .*/, ''), breite = name.length * 7.5 + 10;
           let links = Math.min(B - breite - 2, Math.max(2, x - breite / 2));
           for (let z = 0; z < 3; z++) {
             if (links > belegt[z]) {
               belegt[z] = links + breite;
-              const ty = richtung > 0 ? kopf - 8 - z * 15 : H - kopf + 17 + z * 15;
+              const ty = richtung > 0 ? kopf - 9 - z * 17 : H - kopf + 19 + z * 17;
               const spitzeY = richtung > 0 ? y0 - h : y0 + h;
               if (Math.abs(spitzeY - ty) > 16) t += '<line x1="' + x + '" x2="' + x + '" y1="' + (ty + (richtung > 0 ? 4 : -11)) + '" y2="' + (spitzeY - richtung * 3) + '" class="profil-faden"/>';
               namen += '<text x="' + (links + breite / 2) + '" y="' + ty + '" class="profil-name" text-anchor="middle">' + name + '</text>';
@@ -223,7 +223,7 @@
     }
     s += '<line x1="0" x2="' + B + '" y1="' + y0 + '" y2="' + y0 + '" class="profil-achse"/>';
     s += reihe(oben, 1) + (unten ? reihe(unten, -1) : '');
-    if (beschriftet && !unten) s += '<text x="4" y="' + (H - 5) + '" class="profil-text">leicht flüchtig</text><text x="' + B * 0.795 + '" y="' + (H - 5) + '" text-anchor="end" class="profil-text">schwer flüchtig</text><text x="' + B * 0.9 + '" y="' + (H - 5) + '" text-anchor="middle" class="profil-text">' + (B < 400 ? 'Zunge' : 'auf der Zunge') + '</text>';
+    if (beschriftet && !unten) s += '<text x="4" y="' + (H - 5) + '" class="profil-text">leicht flüchtig</text><text x="' + B * 0.795 + '" y="' + (H - 5) + '" text-anchor="end" class="profil-text">schwer flüchtig</text><text x="' + B * 0.9 + '" y="' + (H - 5) + '" text-anchor="middle" class="profil-text">' + (B < 480 ? 'Zunge' : 'auf der Zunge') + '</text>';
     return s + '</svg>';
   };
 

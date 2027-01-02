@@ -79,20 +79,32 @@
       m: dreh('<path fill="P" d="M22 19C18 14 19 8 22 3C25 8 26 14 22 19Z"/>', [0, 45, 90, 135, 180, 225, 270, 315], 22, 22) + '<circle cx="22" cy="22" r="3.4" fill="A"/>' }
   };
 
-  function faerbe(m, o, verkehrt) {
-    const f = { P: verkehrt ? o.q : o.p, Q: verkehrt ? o.p : o.q, A: o.a, W: '#ffffff', T: S.TINTE };
+  /* Anteil t von b in a gemischt */
+  function mische(a, b, t) {
+    const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
+    return '#' + [16, 8, 0].map(function (s) { const u = (x >> s) & 255, v = (y >> s) & 255; return Math.round(u + (v - u) * t).toString(16).padStart(2, '0'); }).join('');
+  }
+  /* Große Flächen sind leiser als die Tüten: Papierfarbe aufgehellt, Muster Ton in Ton auf der Druckfarbe */
+  S.grund = function (id) { return mische(S.PAPIER[id].q, '#fffaf3', 0.62); };
+  function leise(o) {
+    const auf = mische(o.p, o.q, 0.17), zier = mische(o.p, o.a === o.p ? o.q : o.a, 0.4);
+    return o.voll ? { p: o.p, q: auf, a: mische(o.p, o.a, 0.5), w: auf, t: o.p }
+      : { p: auf, q: o.p, a: zier, w: mische(o.p, '#ffffff', 0.24), t: mische(o.p, S.TINTE, 0.35) };
+  }
+
+  function faerbe(m, o) {
+    const f = { P: o.p, Q: o.q, A: o.a, W: o.w || '#ffffff', T: o.t || S.TINTE };
     return m.replace(/"([PQAWT])"/g, function (_, k) { return '"' + f[k] + '"'; });
   }
-  /* Papier als Hintergrundbild. verkehrt: helles Muster auf Druckfarbe, außer wo schon der Druck überwiegt (voll) */
-  S.papierBild = function (id, verkehrt) {
-    const o = S.PAPIER[id];
-    verkehrt = verkehrt && !o.voll;
-    return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + o.b + '" height="' + o.h + '"><rect width="100%" height="100%" fill="' + (verkehrt ? o.p : o.q) + '"/>' + faerbe(o.m, o, verkehrt) + '</svg>') + '")';
+  /* Papierbahn als Hintergrundbild */
+  S.papierBild = function (id) {
+    const o = S.PAPIER[id], f = leise(o);
+    return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + o.b + '" height="' + o.h + '"><rect width="100%" height="100%" fill="' + f.q + '"/>' + faerbe(o.m, f) + '</svg>') + '")';
   };
   /* Füllung der Kontinente: das Papier der Stadt, in der man gerade ist */
   S.landMuster = function (id) {
-    const o = S.PAPIER[id];
-    return '<pattern id="papier-land" width="' + o.b + '" height="' + o.h + '" patternUnits="userSpaceOnUse" patternTransform="scale(.4)"><rect width="' + o.b + '" height="' + o.h + '" fill="' + (o.voll ? o.q : o.p) + '"/>' + faerbe(o.m, o, !o.voll) + '</pattern>';
+    const o = S.PAPIER[id], f = leise(o);
+    return '<pattern id="papier-land" width="' + o.b + '" height="' + o.h + '" patternUnits="userSpaceOnUse" patternTransform="scale(.4)"><rect width="' + o.b + '" height="' + o.h + '" fill="' + f.q + '"/>' + faerbe(o.m, f) + '</pattern>';
   };
   /* Papier als SVG-Füllmuster für die Tüten */
   S.papierMuster = function () {

@@ -242,8 +242,8 @@
     Object.keys(R).forEach(function (r) {
       const o = S.PAPIER[r]; wahr(o, r + ' ohne Papier'); q.add(o.p + o.q + o.m);
       const pruefe = function (a, b, soll, was) { const k = S.kontrast(a, b); wahr(k >= soll, r + ' ' + was + ' nur ' + k.toFixed(2)); };
-      pruefe(o.p, '#ffffff', 4.5, 'Druck auf Weiß'); pruefe(o.p, o.q, 4.5, 'Druck auf Papier'); pruefe(S.TINTE, o.q, 7, 'Tinte auf Papier');
-      wahr(!/"[PQAWT]"/.test(S.papierBild(r)) && !/"[PQAWT]"/.test(decodeURIComponent(S.papierBild(r, true))), r + ' Farbplatzhalter übrig');
+      pruefe(o.p, '#ffffff', 4.5, 'Druck auf Weiß'); pruefe(o.p, o.q, 4.5, 'Druck auf Papier'); pruefe(S.TINTE, o.q, 7, 'Tinte auf Papier'); pruefe(o.p, S.grund(r), 4.5, 'Druck auf Grund');
+      wahr(!/"[PQAWT]"|undefined|NaN/.test(decodeURIComponent(S.papierBild(r)) + S.landMuster(r)), r + ' Farbplatzhalter übrig');
     });
     gleich(q.size, Object.keys(R).length, 'verschiedene Papiere');
   });

@@ -44,7 +44,7 @@ Ein neues Gewürz ist eine Zeile in `js/data/spices.js`. Das Format steht oben i
 
 ## Gestaltung
 
-Alles ist bedrucktes Tütenpapier. Jede der 24 Städte hat ein eigenes Papier nach einem Muster aus der Gegend (Backstein, Zellij, Seigaiha, Kente …) und färbt damit das ganze Spiel, solange du dort bist. Eine Gewürztüte lässt sich lesen:
+Alles ist bedrucktes Tütenpapier. Jede der 24 Städte hat ein eigenes Papier nach einem Muster aus der Gegend (Backstein, Zellij, Seigaiha, Kente …) und färbt damit das ganze Spiel, solange du dort bist. Große Flächen tragen das Muster nur Ton in Ton, damit die Tüten im Mittelpunkt stehen. Eine Gewürztüte lässt sich lesen:
 
 - **Papier:** Herkunft des Gewürzes
 - **Streifen unten:** seine Leitaromen in der Farbe ihrer Familie, je breiter, desto prägender
