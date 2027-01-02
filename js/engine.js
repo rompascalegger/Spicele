@@ -409,7 +409,7 @@
     let silphion = false;
     if (Object.keys(G).every(function (x) { return z.entdeckt[x]; }) && !z.entdeckt.silphion) {
       z.entdeckt.silphion = z.tag; addiere(z.vorrat, 'silphion', 3); silphion = true;
-      chronik(z, 'Deine Bibliothek ist vollständig. Zwischen den Gläsern liegt ein Stängel Silphion.');
+      chronik(z, 'Deine Bibliothek ist vollständig. Zwischen den Tüten liegt ein Stängel Silphion.');
     }
     return { ok: true, richtig: richtig, id: id, menge: menge, samen: samen, silphion: silphion };
   };

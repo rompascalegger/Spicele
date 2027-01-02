@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spicele – Die Chemie des Würzens</title>
 <meta name="description" content="Reise um die Welt, sammle Gewürze und kombiniere sie nach ihren Leitaromen: Was dieselben Duftmoleküle teilt, passt zusammen.">
-<meta name="theme-color" content="#4a170d">
+<meta name="theme-color" content="#ffc4d4">
 <link rel="canonical" href="https://spicele.playle.io/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -19,15 +19,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,500;0,700;1,500&family=Ranchers&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="kopf">
-  <div class="marke"><img src="favicon.svg" alt="" width="40" height="40"><span>Spicele</span></div>
-  <div class="werte" id="werte"></div>
+<header class="stand">
+  <div class="schild"><div class="marke" id="marke"><span>Spicele</span></div><div class="werte" id="werte"></div></div>
+  <nav class="markise" id="schiene" aria-label="Spielbereiche"></nav>
 </header>
-<nav class="schiene" id="schiene" aria-label="Spielbereiche"></nav>
 <main id="ansicht" tabindex="-1"></main>
 <div id="meldungen" role="status" aria-live="polite"></div>
 <dialog id="fenster"></dialog>
@@ -37,7 +36,9 @@
 <script src="js/data/regions.js"></script>
 <script src="js/data/dishes.js"></script>
 <script src="js/data/blends.js"></script>
+<script src="js/data/papier.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/motive.js"></script>
 <script src="js/zeichnen.js"></script>
 <script src="js/ui.js"></script>
 </body>

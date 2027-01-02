@@ -236,6 +236,29 @@
     zustand.forEach(function (z) { wahr(z.geld >= 0 && Object.keys(z.besucht).length >= 8, Object.keys(z.besucht).length + ' Regionen'); });
   });
 
+  /* ---------- Gestaltung ---------- */
+  test('Jede Stadt hat eigenes Papier mit lesbaren Farben', function () {
+    const q = new Set();
+    Object.keys(R).forEach(function (r) {
+      const o = S.PAPIER[r]; wahr(o, r + ' ohne Papier'); q.add(o.p + o.q + o.m);
+      const pruefe = function (a, b, soll, was) { const k = S.kontrast(a, b); wahr(k >= soll, r + ' ' + was + ' nur ' + k.toFixed(2)); };
+      pruefe(o.p, '#ffffff', 4.5, 'Druck auf Weiß'); pruefe(o.p, o.q, 4.5, 'Druck auf Papier'); pruefe(S.TINTE, o.q, 7, 'Tinte auf Papier');
+      wahr(!/"[PQAWT]"/.test(S.papierBild(r)) && !/"[PQAWT]"/.test(decodeURIComponent(S.papierBild(r, true))), r + ' Farbplatzhalter übrig');
+    });
+    gleich(q.size, Object.keys(R).length, 'verschiedene Papiere');
+  });
+  test('Jede Aromafamilie trägt lesbare Schrift', function () {
+    Object.values(S.FAMILIEN).forEach(function (f) { const k = S.kontrast(f.farbe, S.schriftAuf(f.farbe)); wahr(k >= 4, f.name + ' nur ' + k.toFixed(2)); });
+  });
+  test('Jedes Gewürz hat ein Motiv und jede Tüte ist vollständig', function () {
+    Object.values(G).concat(S.SILPHION).forEach(function (g) { wahr(S.MOTIVE[S.motiv(g)], g.id + ' ohne Motiv'); wahr(!/undefined|NaN/.test(S.tuete(g) + S.tuete(g, 'klein')), g.id + ' Tüte'); });
+    wahr(!/undefined|NaN/.test(S.druckbogen()), 'Druckbogen');
+  });
+  test('Jeder Fundort hat ein Bild', function () {
+    const bogen = S.druckbogen();
+    Object.values(R).forEach(function (r) { r.orte.forEach(function (o) { wahr(bogen.includes('id="ort-' + S.ortsbild(o) + '"'), o); }); });
+  });
+
   const text = fehler.length ? fehler.length + ' von ' + anzahl + ' Tests fehlgeschlagen' : 'Alle ' + anzahl + ' Tests bestanden';
   document.getElementById('ergebnis').textContent = text;
   const punkte = Object.values(D).map(function (d) { return S.gerichtBewerte(S.neuesSpiel(1), d.id, d.klassisch).punkte; }).sort(function (a, b) { return a - b; });

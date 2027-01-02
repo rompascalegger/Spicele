@@ -1,9 +1,7 @@
-/* Spicele – Zeichnungen: Messingschalen, Pfanne, Aromaprofile und Weltkarte.
+/* Spicele – Zeichnungen: Gewürztüten, Pfanne, Aromaprofile und Weltkarte.
  * Alles wird aus den Daten erzeugt, es gibt keine Bilddateien. */
 (function (S) {
   'use strict';
-
-  const DUNKEL = '#2b0d08';
 
   /* ---------- Zufall und Farbe ---------- */
 
@@ -117,38 +115,48 @@
     }
   }
 
-  /* Messingschale von oben. teil = null zeichnet sie leer. */
-  function maleSchale(c, groesse, teil, farbe, name) {
-    const m = groesse / 2, aussen = m * 0.97, innen = m * 0.78;
-    c.clearRect(0, 0, groesse, groesse);
-    const messing = c.createLinearGradient(0, 0, groesse, groesse);
-    messing.addColorStop(0, '#f7cf7c'); messing.addColorStop(0.5, '#d8973a'); messing.addColorStop(1, '#a8651c');
-    c.fillStyle = messing; c.beginPath(); c.arc(m, m, aussen, 0, 7); c.fill();
-    c.strokeStyle = DUNKEL; c.lineWidth = m * 0.05; c.beginPath(); c.arc(m, m, aussen - m * 0.025, 0, 7); c.stroke();
-    c.lineWidth = m * 0.035; c.beginPath(); c.arc(m, m, innen, 0, 7); c.stroke();
-    c.save(); c.beginPath(); c.arc(m, m, innen, 0, 7); c.clip();
-    if (teil) {
-      c.fillStyle = ton(farbe, teil === 'pulver' ? -0.08 : -0.42); c.fillRect(0, 0, groesse, groesse);
-      const r = saat(name || farbe);
-      streue(c, teil, farbe, m, innen, r);
-      if (teil === 'pulver') {
-        const v = c.createRadialGradient(m * 0.8, m * 0.72, 0, m, m, innen);
-        v.addColorStop(0, 'rgba(255,255,255,.26)'); v.addColorStop(0.5, 'rgba(255,255,255,0)'); v.addColorStop(1, 'rgba(0,0,0,.24)');
-        c.fillStyle = v; c.fillRect(0, 0, groesse, groesse);
-      }
-    } else { c.fillStyle = '#ecd6b8'; c.fillRect(0, 0, groesse, groesse); }
-    const s = c.createRadialGradient(m, m, innen * 0.72, m, m, innen);
-    s.addColorStop(0, 'rgba(35,12,5,0)'); s.addColorStop(1, 'rgba(35,12,5,.4)');
-    c.fillStyle = s; c.fillRect(0, 0, groesse, groesse);
-    c.restore();
+  /* ---------- Gewürztüte ----------
+   * Papier = Herkunft, Motiv = Form des Gewürzes, Strichcode = Aromaprofil,
+   * Form des Etiketts = Preisklasse. */
+
+  const zacken = function (y, tiefe, rueck) { let s = ''; for (let i = 1; i <= 20; i++) s += 'L' + (rueck ? 100 - i * 5 : i * 5) + ' ' + (i % 2 ? y + tiefe : y); return s; };
+  const UMRISS = 'M0 5' + zacken(5, -5) + 'V125' + zacken(125, 5, true) + 'Z';
+  const ETIKETT = [
+    '<circle cx="50" cy="57" r="40"/>',
+    '<path d="M33 17H67L90 40V74L67 97H33L10 74V40Z"/>',
+    '<path d="' + Array.from({ length: 32 }, function (_, i) { const r = i % 2 ? 38.5 : 43.5, w = i * Math.PI / 16; return (i ? 'L' : 'M') + (50 + r * Math.cos(w)).toFixed(1) + ' ' + (57 + r * Math.sin(w)).toFixed(1); }).join('') + 'Z"/>'
+  ];
+  function hell(hex) { const c = rgb(hex).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  S.hell = hell;
+  S.kontrast = function (a, b) { const x = hell(a), y = hell(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  S.schriftAuf = function (farbe) { return hell(farbe) > 0.208 ? S.TINTE : '#ffffff'; };
+  function strichcode(aromen, x, y, b, h) {
+    const ids = Object.keys(aromen).sort(function (k, l) { return POS[k] - POS[l]; }), summe = ids.reduce(function (t, k) { return t + aromen[k] + 0.8; }, -0.8), e = Math.min(7, b / summe);
+    let s = '', lauf = x + (b - summe * e) / 2;
+    ids.forEach(function (k) { s += '<rect x="' + lauf.toFixed(1) + '" y="' + y + '" width="' + (aromen[k] * e).toFixed(1) + '" height="' + h + '" fill="' + S.FAMILIEN[S.AROMEN[k].familie].farbe + '"/>'; lauf += (aromen[k] + 0.8) * e; });
+    return s;
   }
+  function farben(f) { return '--c:' + f + ';--d:' + ton(f, hell(f) < 0.03 ? -0.5 : -0.3) + ';--h:' + ton(f, hell(f) < 0.03 ? 0.38 : 0.48); }
+  S.motivBild = function (motiv, farbe, klasse) { return '<svg class="motiv ' + (klasse || '') + '" viewBox="0 0 100 100" aria-hidden="true" style="' + farben(farbe) + '"><use href="#motiv-' + motiv + '"/></svg>'; };
+
+  /* x = Gewürz oder Mischung, null = unbedruckte Tüte. geheim lässt den Strichcode weg, er verriete die Lösung der Riechprobe. */
+  S.tuete = function (x, klasse, geheim) {
+    const klein = klasse === 'klein', kopf = '<svg class="tuete ' + (klasse || '') + '" viewBox="0 0 100 ' + (klein ? 100 : 130) + '" aria-hidden="true"';
+    if (!x) return kopf + '><path d="' + (klein ? 'M0 0H100V100H0Z' : UMRISS) + '" fill="#e9e3ee"/>' + (klein ? '' : '<path d="M0 17H100" stroke="#c9bfd2" stroke-width="2" stroke-dasharray="5 4"/>') + '<text x="50" y="' + (klein ? 74 : 88) + '" text-anchor="middle" class="tuete-frage">?</text></svg>';
+    const ort = x.mischung ? 'HAUS' : x.regionen[0], o = S.PAPIER[ort], blass = hell(x.farbe) > 0.56;
+    const motiv = function (gr, ox, oy) { return '<use href="#motiv-' + S.motiv(x) + '" x="' + ox + '" y="' + oy + '" width="' + gr + '" height="' + gr + '"/>'; };
+    const stil = ' style="' + farben(x.farbe) + '">';
+    if (klein) return kopf + stil + '<rect width="100" height="100" fill="' + (blass ? o.p : ort === 'HAUS' ? '#f3d9e6' : o.q) + '"/>' + motiv(88, 6, 6) + '</svg>';
+    const klasseP = x.mischung ? 2 : x.preis > 14 ? 2 : x.preis > 7 ? 1 : 0;
+    return kopf + stil + '<path d="' + UMRISS + '" fill="url(#papier-' + ort + ')"/><g fill="' + (blass ? o.p : '#fff') + '" stroke="' + (blass ? '#fff' : o.p) + '" stroke-width="3">' + ETIKETT[klasseP] + '</g>' + motiv(70, 15, 22) +
+      '<path d="M0 103H100V119H0Z" fill="#fff"/>' + (geheim ? '' : strichcode(x.aromen, 6, 105.5, 88, 11)) + '</svg>';
+  };
 
   /* Pfanne mit Gericht, Gewürze werden sichtbar darübergestreut */
   S.malePfanne = function (leinwand, gericht, zutaten) {
     const g = leinwand.width, c = leinwand.getContext('2d'), m = g / 2, innen = m * 0.86;
     c.clearRect(0, 0, g, g);
-    c.fillStyle = '#3a2620'; c.beginPath(); c.arc(m, m, m * 0.98, 0, 7); c.fill();
-    c.strokeStyle = '#6a4a3c'; c.lineWidth = m * 0.03; c.beginPath(); c.arc(m, m, m * 0.95, 0, 7); c.stroke();
+    c.fillStyle = S.TINTE; c.beginPath(); c.arc(m, m, m * 0.98, 0, 7); c.fill();
     c.save(); c.beginPath(); c.arc(m, m, innen, 0, 7); c.clip();
     c.fillStyle = gericht.farbe; c.fillRect(0, 0, g, g);
     const r = saat(gericht.id);
@@ -158,36 +166,8 @@
       c.beginPath(); c.ellipse(m + Math.cos(w) * d, m + Math.sin(w) * d, m * (0.06 + r() * 0.11), m * (0.04 + r() * 0.07), r() * 3, 0, 7); c.fill();
     }
     zutaten.forEach(function (x) { streue(c, x.teil, x.farbe, m, innen * 0.9, saat(x.id), Math.min(0.5, 0.2 + 0.6 / (zutaten.length + 1))); });
-    const s = c.createRadialGradient(m, m, innen * 0.75, m, m, innen);
-    s.addColorStop(0, 'rgba(35,12,5,0)'); s.addColorStop(1, 'rgba(35,12,5,.45)');
-    c.fillStyle = s; c.fillRect(0, 0, g, g);
+    c.fillStyle = 'rgba(29,19,38,.22)'; c.beginPath(); c.arc(m, m, innen, 0, 7); c.arc(m + innen * 0.07, m + innen * 0.07, innen, 0, 7, true); c.fill(); // Schatten des Rands
     c.restore();
-  };
-
-  /* Schalen erst malen, wenn sie sichtbar werden, und Ergebnis merken */
-  const fertig = new Map();
-  function male(leinwand) {
-    const px = Math.round(leinwand.clientWidth || 48) * Math.min(2, window.devicePixelRatio || 1);
-    const d = leinwand.dataset, schluessel = [d.teil, d.farbe, d.schale, px].join('|');
-    let bild = fertig.get(schluessel);
-    if (!bild) {
-      bild = document.createElement('canvas'); bild.width = bild.height = px;
-      maleSchale(bild.getContext('2d'), px, d.teil || null, d.farbe, d.schale);
-      if (fertig.size > 900) fertig.clear();
-      fertig.set(schluessel, bild);
-    }
-    leinwand.width = leinwand.height = px;
-    leinwand.getContext('2d').drawImage(bild, 0, 0);
-  }
-  const waechter = 'IntersectionObserver' in window ? new IntersectionObserver(function (e) {
-    e.forEach(function (x) { if (x.isIntersecting) { waechter.unobserve(x.target); male(x.target); } });
-  }, { rootMargin: '200px' }) : null;
-  S.maleSchalen = function (wurzel) {
-    wurzel.querySelectorAll('canvas[data-schale]').forEach(function (l) { if (waechter) waechter.observe(l); else male(l); });
-  };
-  /* HTML einer Schale. x = Gewürz oder Mischung, null = leer */
-  S.schale = function (x, klasse) {
-    return '<canvas class="schale ' + (klasse || '') + '" aria-hidden="true" data-schale="' + (x ? x.id : 'leer') + '" data-teil="' + (x ? x.teil : '') + '" data-farbe="' + (x ? x.farbe : '#ffffff') + '"></canvas>';
   };
 
   /* ---------- Aromaprofil im Stil eines Gaschromatogramms ---------- */
@@ -198,47 +178,48 @@
   flucht.forEach(function (a, i) { POS[a.id] = 0.03 + 0.74 * (0.45 * (a.ri - 650) / 1350 + 0.55 * i / (flucht.length - 1)); });
   fest.forEach(function (a, i) { POS[a.id] = 0.83 + 0.15 * i / (fest.length - 1); });
 
-  function spitze(x, y0, h, b) {
-    return 'M' + (x - b * 2).toFixed(1) + ' ' + y0 + 'C' + (x - b * 0.7).toFixed(1) + ' ' + y0 + ' ' + (x - b * 0.55).toFixed(1) + ' ' + (y0 - h).toFixed(1) + ' ' + x.toFixed(1) + ' ' + (y0 - h).toFixed(1) +
-      'C' + (x + b * 0.55).toFixed(1) + ' ' + (y0 - h).toFixed(1) + ' ' + (x + b * 0.7).toFixed(1) + ' ' + y0 + ' ' + (x + b * 2).toFixed(1) + ' ' + y0 + 'Z';
+  /* Ein Zacken mit Licht- und Schattenseite */
+  function spitze(x, y0, h, b, farbe) {
+    const o = (y0 - h).toFixed(1);
+    return '<path d="M' + (x - b).toFixed(1) + ' ' + y0 + 'L' + x.toFixed(1) + ' ' + o + 'L' + (x + b).toFixed(1) + ' ' + y0 + 'Z" fill="' + farbe + '"/><path d="M' + x.toFixed(1) + ' ' + o + 'L' + (x + b).toFixed(1) + ' ' + y0 + 'H' + x.toFixed(1) + 'Z" fill="' + ton(farbe, -0.32) + '"/>';
   }
 
   /* oben: Profil, optional unten gespiegelt ein zweites. Gemeinsame Aromen sind verbunden. */
   S.profilbild = function (oben, o) {
     o = o || {};
     const B = o.breite || 640, unten = o.unten, beschriftet = o.namen !== false;
-    const H = o.hoehe || (unten ? 270 : 190), kopf = beschriftet ? 44 : 6, fuss = unten ? kopf : (beschriftet ? 20 : 2);
+    const H = o.hoehe || (unten ? 270 : 190), kopf = beschriftet ? 50 : 6, fuss = unten ? kopf : (beschriftet ? 20 : 2);
     const y0 = unten ? H / 2 : H - fuss, hoch = y0 - kopf;
-    const b = B * 0.0078;
+    const b = Math.max(7, B * 0.0165);
     let s = '<svg class="profil" viewBox="0 0 ' + B + ' ' + H + '" role="img" aria-label="' + (o.titel || 'Aromaprofil') + '">';
     s += '<rect x="' + B * 0.805 + '" y="' + (unten ? 0 : kopf - 6) + '" width="' + B * 0.19 + '" height="' + (unten ? H : hoch + 6) + '" class="profil-zunge"/>';
     function reihe(profil, richtung) {
       const ids = Object.keys(profil).sort(function (x, y) { return POS[x] - POS[y]; });
       if (!ids.length) return '';
       const max = Math.max.apply(null, ids.map(function (k) { return profil[k]; }));
-      let t = '', belegt = [-99, -99, -99];
+      let t = '', namen = '', belegt = [-99, -99, -99];
       ids.forEach(function (k) {
         const a = S.AROMEN[k], x = POS[k] * B, h = hoch * Math.max(0.06, profil[k] / max), farbe = S.FAMILIEN[a.familie].farbe;
         const geteilt = unten && oben[k] && unten[k];
-        t += '<g' + (richtung < 0 ? ' transform="translate(0 ' + 2 * y0 + ') scale(1 -1)"' : '') + '><path d="' + spitze(x, y0, h, b) + '" fill="' + farbe + '"' + (geteilt || !unten ? '' : ' opacity=".5"') + '/></g>';
-        if (geteilt && richtung > 0) t += '<circle cx="' + x + '" cy="' + y0 + '" r="4.5" fill="#fff" stroke="' + farbe + '" stroke-width="2.5"/>';
+        t += '<g' + (richtung < 0 ? ' transform="translate(0 ' + 2 * y0 + ') scale(1 -1)"' : '') + (geteilt || !unten ? '' : ' opacity=".45"') + '>' + spitze(x, y0, h, b, farbe) + '</g>';
+        if (geteilt && richtung > 0) t += '<circle cx="' + x + '" cy="' + y0 + '" r="5.5" fill="#fff" stroke="' + S.TINTE + '" stroke-width="3"/>';
         const wichtig = unten ? (geteilt || profil[k] / max > 0.75) : profil[k] / max > (ids.length > 9 ? 0.45 : 0.3);
         if (beschriftet && wichtig) {
-          const name = a.name.replace(/ \(.*| und .*/, ''), breite = name.length * 6.1 + 8;
+          const name = a.name.replace(/ \(.*| und .*/, ''), breite = name.length * 6.9 + 10;
           let links = Math.min(B - breite - 2, Math.max(2, x - breite / 2));
           for (let z = 0; z < 3; z++) {
             if (links > belegt[z]) {
               belegt[z] = links + breite;
-              const ty = richtung > 0 ? kopf - 8 - z * 13 : H - kopf + 17 + z * 13;
+              const ty = richtung > 0 ? kopf - 8 - z * 15 : H - kopf + 17 + z * 15;
               const spitzeY = richtung > 0 ? y0 - h : y0 + h;
               if (Math.abs(spitzeY - ty) > 16) t += '<line x1="' + x + '" x2="' + x + '" y1="' + (ty + (richtung > 0 ? 4 : -11)) + '" y2="' + (spitzeY - richtung * 3) + '" class="profil-faden"/>';
-              t += '<text x="' + (links + breite / 2) + '" y="' + ty + '" class="profil-name" text-anchor="middle">' + name + '</text>';
+              namen += '<text x="' + (links + breite / 2) + '" y="' + ty + '" class="profil-name" text-anchor="middle">' + name + '</text>';
               break;
             }
           }
         }
       });
-      return t;
+      return t + namen;
     }
     s += '<line x1="0" x2="' + B + '" y1="' + y0 + '" y2="' + y0 + '" class="profil-achse"/>';
     s += reihe(oben, 1) + (unten ? reihe(unten, -1) : '');
